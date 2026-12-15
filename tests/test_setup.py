@@ -55,6 +55,9 @@ def test_seed_gateway_endpoint_overrides(monkeypatch):
     monkeypatch.setenv("MLFLOW_ENDPOINT_SMALL", "x,y")
     assert seed.endpoints()["large"] == {"a": 0.25, "b": 0.75}
     assert seed.endpoints()["small"] == {"x": 0.5, "y": 0.5}
+    # A colon inside the model id (OpenRouter's ":free") is not a weight.
+    monkeypatch.setenv("MLFLOW_ENDPOINT_MEDIUM", "vendor/model:free,vendor/other")
+    assert seed.endpoints()["medium"] == {"vendor/model:free": 0.5, "vendor/other": 0.5}
 
 
 def test_scion_settings_first_start(tmp_path):

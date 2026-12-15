@@ -72,8 +72,13 @@ def parse_models(spec):
         raise ValueError(f"empty model list: {spec!r}")
     parsed = {}
     for item in items:
-        name, _, weight = item.partition(":")
-        parsed[name.strip()] = float(weight) if weight else None
+        name, sep, weight = item.partition(":")
+        try:
+            value = float(weight) if sep else None
+        except ValueError:
+            # The colon belongs to the model id (e.g. OpenRouter's ":free"), not a weight.
+            name, value = item, None
+        parsed[name.strip()] = value
     equal = 1.0 / len(parsed)
     return {name: equal if weight is None else weight for name, weight in parsed.items()}
 
