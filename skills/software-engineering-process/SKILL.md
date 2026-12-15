@@ -120,6 +120,7 @@ Sizing is **depth of the ownership tree** — not stage count, not agent count.
 | Tier | Tree | Depth |
 |---|---|---|
 | Small (bugfix / single-concern tweak only) | coordinator → developer, reviewer | 1 |
+| Compact feature (design already agreed, one module, ~≤400 lines) | coordinator → 2–4 parallel developers, doc-writer, code-reviewer, qa-tester | 1–2 |
 | Feature / Chunky | coordinator → investigator, architect, eng-manager (or coordinator directly) → multiple parallel developers, doc-writer, code-reviewer, qa-tester | 2–3 |
 | Large | coordinator → dedicated issue owner<br>dedicated issue owner → investigator, architect, engineering manager<br>engineering manager → multiple parallel developers, doc-writer, reviewers, testers | 3 |
 
@@ -127,24 +128,32 @@ The coordinator is the root at every size. Sizing is how many layers hang beneat
 
 > **Hard Invariant for Feature Implementations:** A feature implementation is **never** a
 > single-developer task. Even for a compact feature, the coordinator must start a team
-> (e.g., `architect` or decomposed parallel `developer` issues across backend/frontend/tests/docs,
-> plus `code-reviewer` and `qa-tester` / `test-engineer`) rather than handing the entire
-> feature to one `developer`.
+> (decomposed parallel `developer` issues across backend/frontend/tests/docs, plus
+> `code-reviewer` and `qa-tester` / `test-engineer`) rather than handing the entire feature
+> to one `developer`. The team may be small — the invariant is the *independent review*,
+> not the number of roles. Research and design roles are not part of it.
 
 - **Small units:** Tasks target ~≤200 changed lines, one concern; developers make small
   atomic commits. This is a planning guideline for whoever creates the tasks: reviewers do
   not reject a change for its size, and a finished change is never split afterwards.
 - **Mandatory Feature Team:** Never delegate an entire feature implementation to a single
   `developer`. Split features into multiple parallelizable issues across a team of agents
-  (e.g., separate `developer` agents for distinct slices/components/tests, `architect` for
-  design, `doc-writer` for documentation, `code-reviewer` and `qa-tester` for verification).
+  (e.g., separate `developer` agents for distinct slices/components/tests, `doc-writer` for
+  documentation, `code-reviewer` and `qa-tester` for verification).
+- **A supplied design is not re-derived.** When the request already carries an agreed design —
+  a spec file in the repo, an API contract, acceptance tests that define done — do **not** start
+  an `investigator` or an `architect`. There is nothing to research and nothing to decide; those
+  roles exist for unknown territory. Go straight to implementation and spend the effort on the
+  review gate instead.
 
 ### Sizing rules
 
 1. **Size up when uncertain.** Estimation is unreliable; over-sizing is the cheaper error.
 2. **Every orchestrating role must collapse itself when handed less than its tier
    assumes.** An engineering manager given a trivial design relays it to a single
-   developer instead of manufacturing phases.
+   developer instead of manufacturing phases. Concretely: work that fits in **one wave**
+   gets no wave plan, and work whose design is already agreed gets no `investigator` and
+   no `architect`.
 
 **Never apply rule 1 without rule 2.** Over-sizing without collapse produces **ceremony
 inflation**: an agent told it is an engineering manager performs engineering management,

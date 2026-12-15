@@ -45,6 +45,28 @@ def setup_build_cache(env, cache):
     for key, sub in CACHE_DIRS.items():
         setdefault(env, key, str(cache / sub))
     env["ASF_BUILD_CACHE"] = str(cache)
+    setup_shared_venv(env, cache)
+
+
+def setup_shared_venv(env, cache):
+    """Share one project venv across every agent container of the project.
+
+    Rebuilding the same venv in each agent wastes minutes per agent and hands each one a
+    slightly different environment. uv honours UV_PROJECT_ENVIRONMENT, so `uv sync` and
+    `uv run` in any agent of the project reuse the venv the first agent built.
+    ASF_SHARED_VENV is the same path for Makefiles and scripts that call
+    `python -m venv` directly.
+    """
+    project = env.get("SCION_PROJECT") or env.get("SCION_PROJECT_ID") or "default"
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", project).strip("-") or "default"
+    venv = cache / "venvs" / slug
+    try:
+        venv.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        print(f"asf-entrypoint: shared venv not writable: {error}", file=sys.stderr)
+        return
+    setdefault(env, "UV_PROJECT_ENVIRONMENT", str(venv))
+    env["ASF_SHARED_VENV"] = str(venv)
 
 
 def setdefault(env, key, value):

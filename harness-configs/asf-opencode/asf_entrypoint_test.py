@@ -34,6 +34,25 @@ class PrepareTest(unittest.TestCase):
         self.assertEqual(env["PIP_CACHE_DIR"], "/mine")  # explicit values win
         self.assertEqual(env["ASF_BUILD_CACHE"], str(cache))
 
+    def test_shared_venv_is_shared_across_agents(self):
+        cache = Path(tempfile.mkdtemp())
+        paths = f"scratchpad={self.tmp},build-cache={cache}"
+        first = entry.prepare({**self.base, "SCION_SHARED_DIR_PATHS": paths,
+                               "SCION_PROJECT": "order-service"})
+        second = entry.prepare({**self.base, "SCION_SHARED_DIR_PATHS": paths,
+                                "SCION_PROJECT": "order-service", "SCION_AGENT_ID": "agent-2"})
+        self.assertEqual(first["UV_PROJECT_ENVIRONMENT"], second["UV_PROJECT_ENVIRONMENT"])
+        self.assertEqual(first["ASF_SHARED_VENV"], str(cache / "venvs" / "order-service"))
+        self.assertTrue(Path(first["ASF_SHARED_VENV"]).is_dir())
+
+    def test_shared_venv_respects_explicit_override(self):
+        cache = Path(tempfile.mkdtemp())
+        paths = f"scratchpad={self.tmp},build-cache={cache}"
+        env = entry.prepare({**self.base, "SCION_SHARED_DIR_PATHS": paths,
+                             "UV_PROJECT_ENVIRONMENT": "/mine"})
+        self.assertEqual(env["UV_PROJECT_ENVIRONMENT"], "/mine")
+        self.assertEqual(env["ASF_SHARED_VENV"], str(cache / "venvs" / "default"))
+
     def test_trace_root_shares_its_trace_id(self):
         root = entry.prepare({**self.base, "ASF_TRACE_ROOT": "true"})
         worker = entry.prepare({**self.base, "SCION_AGENT_ID": "agent-2"})

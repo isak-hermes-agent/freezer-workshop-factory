@@ -17,8 +17,8 @@ description: "QA tester — runs end-to-end acceptance and regression testing be
 agent_instructions: agents.md
 system_prompt: system-prompt.md
 model: medium
-max_model_calls: 60
-max_duration: "45m"
+max_model_calls: 200
+max_duration: "2h"
 
 env:
   PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/chromium

@@ -19,8 +19,8 @@ agent_instructions: agents.md
 system_prompt: system-prompt.md
 model: large
 
-max_model_calls: 60
-max_duration: "45m"
+max_model_calls: 200
+max_duration: "2h"
 
 skills:
   - uri: "skill://scion/global/output-discipline"

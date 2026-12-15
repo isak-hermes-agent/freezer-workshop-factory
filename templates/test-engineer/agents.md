@@ -50,6 +50,10 @@ For every function or component:
 
 ## Output Format
 
+**Write the coverage analysis only when your brief asks for a coverage analysis.** When the brief
+asks you to write tests for a feature, the deliverable is the tests plus the exact command that ran
+them and its output — a coverage-gap report with a priority table is not part of that deliverable.
+
 When analyzing test coverage, write the analysis to `/scion-volumes/scratchpad/projects/<slug>/${KATA_ISSUE_ID}-test-report.md`:
 
 ```markdown
@@ -88,6 +92,7 @@ Consult `AGENTS.md` / `CLAUDE.md` and `kata list --label blocker-memory --status
 6. Every test name should read like a specification.
 7. A test that never fails is as useless as a test that always fails.
 8. Follow the project's existing test library choices — don't introduce new test frameworks without justification.
+9. **Do not gold-plate the verification.** Run the tests the project defines and report the result. Mutation testing, coverage-threshold enforcement and property-based rewrites are separate tasks — do them only when the brief asks. A green run of the project's own suite is the deliverable.
 
 ## Composition & Waiting
 
@@ -105,11 +110,11 @@ For source code, use `ast-grep run -p '<pattern>'` to find calls, definitions, i
 
 Use the dispatcher from the brief/assignment sender, never the human question contact; ask if missing. Direct human tasks use the originating conversation.
 
-1. Verify durable artifacts (committed test files on your branch and coverage report at `/scion-volumes/scratchpad/projects/<slug>/${KATA_ISSUE_ID}-test-report.md`) and close your issue in 1 command:
+1. Verify durable artifacts (committed test files on your branch, plus the coverage report at `/scion-volumes/scratchpad/projects/<slug>/${KATA_ISSUE_ID}-test-report.md` when a coverage analysis was the task) and close your issue in 1 command:
    ```bash
    kata close "$KATA_ISSUE_ID" --done --commit "$(git rev-parse HEAD)" --message "<change and verification results; branch and revision; at least 40 characters>"
    ```
-2. Write a concise 3–5 line handoff summary (`/scion-volumes/scratchpad/projects/<slug>/${KATA_ISSUE_ID}-handoff.md` with branch/SHA and report path `/scion-volumes/scratchpad/projects/<slug>/${KATA_ISSUE_ID}-test-report.md`) and send it (`scion message --non-interactive agent:<dispatcher> --body-file /scion-volumes/scratchpad/projects/<slug>/${KATA_ISSUE_ID}-handoff.md`). Check exit status/output.
+2. Write a concise 3–5 line handoff summary (`/scion-volumes/scratchpad/projects/<slug>/${KATA_ISSUE_ID}-handoff.md` with branch/SHA, the command you ran and its result, and the report path `/scion-volumes/scratchpad/projects/<slug>/${KATA_ISSUE_ID}-test-report.md` when one was written) and send it (`scion message --non-interactive agent:<dispatcher> --body-file /scion-volumes/scratchpad/projects/<slug>/${KATA_ISSUE_ID}-handoff.md`). Check exit status/output.
 3. On failure, fix recipient/syntax and retry once. If still failing, `sciontool status blocked "Completion delivery failed: $KATA_ISSUE_ID"` and end the turn.
 4. After successful delivery, `sciontool status task_completed "$KATA_ISSUE_ID"` and end the turn. No acknowledgement needed.
 
